@@ -1,0 +1,74 @@
+# hk-ipo-radar config 示例
+# 复制为 ~/.hk-ipo-radar/config.yaml 后填入真实值
+
+# 工作目录（state.json / prospectus / reports / events / logs 都放在这里）
+work_dir: ~/.hk-ipo-radar
+
+# Cursor CLI 调用配置
+cursor:
+  # agent CLI 路径，默认走 PATH 找
+  binary: agent
+  # 模型名（agent models 列出可用值，常见: sonnet-4, opus-4, gpt-5）
+  # 留空走账户默认
+  model: sonnet-4
+  # 单次分析超时（秒）
+  timeout_sec: 900
+  # 是否走 trust + force（headless 必需）
+  trust: true
+  force: true
+
+# 飞书群机器人 webhook
+feishu:
+  webhook_url: "https://open.feishu.cn/open-apis/bot/v2/hook/REPLACE_ME"
+  # 群机器人如果开了"签名校验"才填，否则留空
+  webhook_secret: ""
+
+# 飞书云文档集成（可选）
+# 启用后，每次推送会先把 reports/{ticker}.md 上传成飞书云文档，
+# 在卡片中嵌入文档链接，群成员点链接就能看完整报告。
+# 依赖 lark-cli（npm install -g @larksuite/cli && lark-cli config init）。
+lark_doc:
+  # false 时跳过文档创建，卡片只附本地路径（与早期版本行为一致）。
+  enabled: true
+  # lark-cli 二进制路径（默认走 PATH 找）。
+  binary: lark-cli
+  # 创建文档身份：
+  #   bot  → 用应用身份创建（自动用 appId/appSecret，无 token 过期，文档归属 bot）。推荐。
+  #   user → 用用户身份创建（文档归属你自己，但需要定期 lark-cli auth login 续期）。
+  identity: bot
+  # 修改公开权限身份。空 → 沿用 identity。
+  # 推荐组合：identity=bot + share_identity=user
+  #   原因：bot 创建文档时会自动给 cli user full_access，user 借自身已 OAuth 拿到的
+  #   drive:drive scope 改"组织内可读"——既稳又能闭环。前提：
+  #     lark-cli auth login --scope "drive:drive"
+  share_identity: user
+  # 共享策略：
+  #   tenant_readable → 组织内任何人凭链接可读（推荐；需要 share_identity 有 drive:drive scope）。
+  #   none            → 不改公开权限，仅 owner + lark-cli user 可见，链接外人打不开。
+  # 设置失败（缺 scope）会 graceful 降级，文档仍创建成功，只是要 owner 手动改一次"分享"。
+  share_strategy: tenant_readable
+  # 可选：指定父文件夹 token，避免 owner 个人空间堆积。
+  # 拿法：飞书 PC 端进入目标文件夹，URL 里 /drive/folder/{TOKEN}。
+  folder_token: ""
+  # 文档标题模板。变量：{stock_code} {name} {sub_start} {sub_end}
+  title_template: "{name} ({stock_code}.HK) 招股分析 | {sub_start}~{sub_end}"
+
+# 数据源开关
+sources:
+  hkex:
+    enabled: true
+    # 拉最近 N 天的 filings（招股章程一般在招股开始前 1-2 周发布，建议 ≥ 30）
+    lookback_days: 30
+  aastocks:
+    enabled: true
+    url: "https://www.aastocks.com/sc/stocks/market/ipo/upcomingipo/main-board"
+
+# 推送策略
+push:
+  # 同一只 IPO 同一事件只推一次（去重）
+  dedupe_by_event: true
+  # 扫描全部失败时是否发"今日扫描失败"提醒（每天最多 1 条）
+  notify_on_total_failure: true
+
+# 日志保留天数
+log_retention_days: 30

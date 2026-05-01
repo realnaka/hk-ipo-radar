@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+venv/
+.env
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+.DS_Store
+
+# 本地运行产物（如果有人把 ~/.hk-ipo-radar 链到仓库内）
+state.json
+*.log
+prospectus/
+reports/
+events/
+logs/
+
+# 用户配置（包含 webhook URL、可能含私密 chat_id）
+config.yaml
+*.local.yaml
+*.secret.*
+
+# IDE
+.idea/
+.vscode/
+*.swp
